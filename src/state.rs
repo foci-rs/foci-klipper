@@ -5,7 +5,7 @@ use heapless::LinearMap;
 
 /// Number of stepper objects supported.
 pub const NUM_STEPPERS: usize = 4;
-/// Number of TrSync objects supported.
+/// Number of `TrSync` objects supported.
 pub const NUM_TRSYNC: usize = 4;
 /// Number of endstop objects supported.
 pub const NUM_ENDSTOPS: usize = 4;
@@ -13,15 +13,15 @@ pub const NUM_ENDSTOPS: usize = 4;
 /// MCU application state.
 ///
 /// Contains objects managed by the Klipper protocol that do NOT belong
-/// in the TriggerDomain: stepper OID maps, digital output enable maps,
+/// in the `TriggerDomain`: stepper OID maps, digital output enable maps,
 /// and MCU lifecycle state.
 ///
-/// TrSync, endstop, and stepper-stop state have moved to the board
+/// `TrSync`, endstop, and stepper-stop state have moved to the board
 /// crate's `TriggerDomain` static (accessed via `with_trigger_domain()`).
 pub struct State {
     /// Current MCU lifecycle state.
     pub mcu_state: McuState,
-    /// Configuration CRC from finalize_config.
+    /// Configuration CRC from `finalize_config`.
     pub config_crc: Option<u32>,
     /// Map from Klipper OID to stepper array index.
     pub steppers_by_oid: LinearMap<u8, usize, NUM_STEPPERS>,

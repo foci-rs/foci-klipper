@@ -8,9 +8,9 @@
 /// Current sampling phase.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, defmt::Format)]
 pub enum EndstopPhase {
-    /// Scanning: sampling at rest_ticks rate, looking for first match.
+    /// Scanning: sampling at `rest_ticks` rate, looking for first match.
     Scanning,
-    /// Oversampling: sampling at sample_ticks rate, counting consecutive matches.
+    /// Oversampling: sampling at `sample_ticks` rate, counting consecutive matches.
     Oversampling,
 }
 
@@ -24,7 +24,7 @@ pub enum EndstopSampleResult {
     /// Pin matches during scan phase. Caller must read GPIO again and
     /// call `oversample()` with the fresh read (C's double-read behavior).
     EnterOversamplingNow,
-    /// Trigger confirmed. Caller must enter TriggerDomain and call trigger().
+    /// Trigger confirmed. Caller must enter `TriggerDomain` and call `trigger()`.
     Triggered { trsync_oid: u8, reason: u8 },
 }
 
@@ -121,7 +121,7 @@ impl EndstopRuntime {
         self.pin_id = cfg.pin_id;
     }
 
-    /// Scanning phase. Called at rest_ticks intervals.
+    /// Scanning phase. Called at `rest_ticks` intervals.
     pub fn scan(&mut self, pin_state: bool, waketime: u32) -> EndstopSampleResult {
         if !self.armed {
             return EndstopSampleResult::Inactive;
@@ -137,8 +137,8 @@ impl EndstopRuntime {
         EndstopSampleResult::EnterOversamplingNow
     }
 
-    /// Oversampling phase. Called at sample_ticks intervals.
-    /// First call is immediate after scan() match (double-read).
+    /// Oversampling phase. Called at `sample_ticks` intervals.
+    /// First call is immediate after `scan()` match (double-read).
     pub fn oversample(&mut self, pin_state: bool, waketime: u32) -> EndstopSampleResult {
         if pin_state != self.pin_value {
             self.phase = EndstopPhase::Scanning;

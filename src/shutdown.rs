@@ -3,11 +3,11 @@
 /// MCU operational state matching Klipper's lifecycle.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, defmt::Format)]
 pub enum McuState {
-    /// Accepting configuration commands (before finalize_config).
+    /// Accepting configuration commands (before `finalize_config`).
     Configuring,
-    /// Normal operation (after finalize_config).
+    /// Normal operation (after `finalize_config`).
     Running,
-    /// Shutdown state. Still responds to get_clock, get_config, emergency_stop.
+    /// Shutdown state. Still responds to `get_clock`, `get_config`, `emergency_stop`.
     ///
     /// The reason is a static string ID matching Klipper's convention.
     Shutdown { reason: u16 },

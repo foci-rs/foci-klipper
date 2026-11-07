@@ -3,7 +3,7 @@
 //! Provides pure-logic types used by the board crate's `TriggerDomain`
 //! RTIC shared resource. No hardware access, no RTIC dependencies.
 
-/// Snapshot of a trsync_state report, created inside the TriggerDomain
+/// Snapshot of a `trsync_state` report, created inside the `TriggerDomain`
 /// lock and sent outside it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ReportSnapshot {
@@ -20,7 +20,7 @@ pub enum TriggerResult {
     First { snapshot: ReportSnapshot },
     /// Already triggered. Returns preserved reason for command cleanup.
     AlreadyTriggered { reason: u8 },
-    /// Unknown TrSync OID.
+    /// Unknown `TrSync` OID.
     UnknownOid,
 }
 
@@ -32,12 +32,12 @@ pub struct StopSignal {
     pub stepper_idx: usize,
 }
 
-/// Per-stepper stop/reset state, owned by the TriggerDomain.
+/// Per-stepper stop/reset state, owned by the `TriggerDomain`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct StepperStopRuntime {
-    /// Set by trigger stop, cleared by reset_step_clock when !blocked_by_trigger.
+    /// Set by trigger stop, cleared by `reset_step_clock` when !`blocked_by_trigger`.
     pub need_reset: bool,
-    /// Set by trigger, cleared by trsync_trigger final cleanup.
+    /// Set by trigger, cleared by `trsync_trigger` final cleanup.
     pub blocked_by_trigger: bool,
     /// Records which trsync OID caused the block.
     pub blocked_by_trsync: Option<u8>,
@@ -62,7 +62,7 @@ impl Default for StepperStopRuntime {
     }
 }
 
-/// TrSync runtime state.
+/// `TrSync` runtime state.
 pub struct TrSyncRuntime {
     can_trigger: bool,
     trigger_reason: u8,
@@ -107,7 +107,7 @@ impl TrSyncRuntime {
 
     /// Attempt to trigger. Returns the result for the caller to act on.
     /// Does NOT cancel timers — that is deferred to cleanup.
-    /// `oid` is the TrSync OID for the report snapshot.
+    /// `oid` is the `TrSync` OID for the report snapshot.
     pub fn trigger(&mut self, oid: u8, reason: u8, clock: u32) -> TriggerResult {
         if !self.can_trigger {
             return TriggerResult::AlreadyTriggered {
@@ -174,7 +174,7 @@ impl TrSyncRuntime {
     }
 
     /// Set report pending with a liveness snapshot. Only valid while
-    /// can_trigger is true. Returns false if not armed.
+    /// `can_trigger` is true. Returns false if not armed.
     pub fn set_liveness_report(&mut self, oid: u8, clock: u32) -> bool {
         if !self.can_trigger {
             return false;
@@ -200,14 +200,14 @@ impl TrSyncRuntime {
         }
     }
 
-    /// Clear pending report (used by trsync_trigger cleanup to prevent
+    /// Clear pending report (used by `trsync_trigger` cleanup to prevent
     /// stale async reports after the final reply).
     pub fn clear_pending_report(&mut self) {
         self.report_pending = false;
         self.report_snapshot = None;
     }
 
-    /// Cancel timers (used by trsync_trigger cleanup and trsync_start).
+    /// Cancel timers (used by `trsync_trigger` cleanup and `trsync_start`).
     pub fn cancel_timers(&mut self) {
         self.expire_active = false;
         self.report_ticks = 0;

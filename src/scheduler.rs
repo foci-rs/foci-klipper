@@ -3,7 +3,7 @@
 //! Manages a fixed-capacity event table driven by one hardware compare
 //! channel. All clock comparisons use signed 32-bit wraparound.
 
-/// Maximum scheduler events: NUM_STEPPERS + NUM_ENDSTOPS + 2 * NUM_TRSYNC.
+/// Maximum scheduler events: `NUM_STEPPERS` + `NUM_ENDSTOPS` + 2 * `NUM_TRSYNC`.
 /// With 1 physical stepper, 4 endstops, and 4 trsync = 1 + 4 + 8 = 13.
 pub const MAX_SCHEDULER_EVENTS: usize = 13;
 
@@ -84,7 +84,7 @@ fn is_before_or_equal(a: u32, b: u32) -> bool {
 /// Single-owner, externally synchronized timer queue.
 ///
 /// All mutation must hold the trigger-domain lock (`with_trigger_domain_site`
-/// on OpenFFBoard, equivalent on other boards). No internal atomics; no `Sync`
+/// on `OpenFFBoard`, equivalent on other boards). No internal atomics; no `Sync`
 /// guarantee beyond the lock.
 ///
 /// Invariants:
