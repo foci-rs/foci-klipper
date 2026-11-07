@@ -35,7 +35,7 @@ pub struct StopSignal {
 /// Per-stepper stop/reset state, owned by the `TriggerDomain`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct StepperStopRuntime {
-    /// Set by trigger stop, cleared by `reset_step_clock` when !`blocked_by_trigger`.
+    /// Set by trigger stop, cleared by `reset_step_clock` when `!blocked_by_trigger`.
     pub need_reset: bool,
     /// Set by trigger, cleared by `trsync_trigger` final cleanup.
     pub blocked_by_trigger: bool,
