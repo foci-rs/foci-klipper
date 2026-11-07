@@ -1,4 +1,6 @@
 #![no_std]
+// Lints that fire only in test code; production code is still checked for them.
+#![cfg_attr(test, allow(clippy::items_after_statements))]
 
 pub mod commands;
 pub mod endstop;
