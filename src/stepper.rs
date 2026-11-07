@@ -314,7 +314,7 @@ impl HardwareStepper {
         }
 
         self.current_interval = (self.current_interval as i32)
-            .saturating_add(self.current_add as i32)
+            .saturating_add(i32::from(self.current_add))
             .max(1) as u32;
         self.next_step_clock = self.next_step_clock.wrapping_add(self.current_interval);
         StepEventResult::ScheduleNext {
