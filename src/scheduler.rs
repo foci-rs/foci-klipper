@@ -166,7 +166,7 @@ impl TriggerScheduler {
 
     /// Schedule an event with explicit full-table reporting.
     pub fn try_schedule(&mut self, event: SchedulerEvent) -> ScheduleResult {
-        let Some(index) = self.nodes.iter().position(|node| node.is_none()) else {
+        let Some(index) = self.nodes.iter().position(core::option::Option::is_none) else {
             return ScheduleResult::Full;
         };
         let new_earliest = self.insert_node(index as u8, event);

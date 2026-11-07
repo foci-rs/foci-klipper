@@ -217,11 +217,11 @@ mod tests {
         let mut producer = unsafe { CHANNEL.split_once() };
         producer.enqueue(StepMove::new(50, 1, 0)).unwrap();
 
-        let result = unsafe { CHANNEL.borrow_consumer_mut(|c| c.dequeue()) };
+        let result = unsafe { CHANNEL.borrow_consumer_mut(heapless::spsc::Consumer::dequeue) };
         assert_eq!(result, Some(Some(StepMove::new(50, 1, 0))));
 
         let consumer = unsafe { CHANNEL.take_consumer() }.unwrap();
-        let none_result = unsafe { CHANNEL.borrow_consumer_mut(|c| c.dequeue()) };
+        let none_result = unsafe { CHANNEL.borrow_consumer_mut(heapless::spsc::Consumer::dequeue) };
         assert_eq!(none_result, None);
         unsafe { CHANNEL.give_consumer(consumer) };
     }
