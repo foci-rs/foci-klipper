@@ -313,7 +313,9 @@ impl HardwareStepper {
             return StepEventResult::NeedMove { event };
         }
 
-        self.current_interval = (self.current_interval as i32)
+        self.current_interval = self
+            .current_interval
+            .cast_signed()
             .saturating_add(i32::from(self.current_add))
             .max(1) as u32;
         self.next_step_clock = self.next_step_clock.wrapping_add(self.current_interval);
@@ -344,19 +346,19 @@ impl HardwareStepper {
         clock_freq: u32,
     ) -> Result<u32, MissedDeadline> {
         if !self.was_active {
-            let diff = (now as i32).wrapping_sub(scheduled as i32);
+            let diff = now.cast_signed().wrapping_sub(scheduled.cast_signed());
             if diff >= 0 {
                 return Ok(now.wrapping_add(MIN_DEADLINE_TICKS));
             }
             return Ok(scheduled);
         }
 
-        let diff = (scheduled as i32).wrapping_sub(now as i32);
+        let diff = scheduled.cast_signed().wrapping_sub(now.cast_signed());
         if diff >= 0 {
             return Ok(scheduled);
         }
 
-        let threshold = (clock_freq / 1000) as i32;
+        let threshold = (clock_freq / 1000).cast_signed();
         if diff < -threshold {
             return Err(MissedDeadline);
         }

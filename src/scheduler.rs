@@ -61,8 +61,8 @@ impl ScheduledSlot {
 /// close to arm reliably, this returns `now + min_lead_ticks` instead. The
 /// comparison uses signed 32-bit wraparound semantics for Klipper clocks.
 pub fn timer_arm_clock(now: u32, deadline: u32, min_lead_ticks: u32) -> u32 {
-    let delta = deadline.wrapping_sub(now) as i32;
-    if delta <= min_lead_ticks as i32 {
+    let delta = deadline.wrapping_sub(now).cast_signed();
+    if delta <= min_lead_ticks.cast_signed() {
         now.wrapping_add(min_lead_ticks)
     } else {
         deadline
@@ -70,15 +70,15 @@ pub fn timer_arm_clock(now: u32, deadline: u32, min_lead_ticks: u32) -> u32 {
 }
 
 fn is_due(now: u32, wake_clock: u32) -> bool {
-    (now.wrapping_sub(wake_clock) as i32) >= 0
+    now.wrapping_sub(wake_clock).cast_signed() >= 0
 }
 
 fn is_before(a: u32, b: u32) -> bool {
-    (a.wrapping_sub(b) as i32) < 0
+    a.wrapping_sub(b).cast_signed() < 0
 }
 
 fn is_before_or_equal(a: u32, b: u32) -> bool {
-    (a.wrapping_sub(b) as i32) <= 0
+    a.wrapping_sub(b).cast_signed() <= 0
 }
 
 /// Single-owner, externally synchronized timer queue.
@@ -779,5 +779,23 @@ mod tests {
     fn timer_arm_clock_handles_wraparound_deadline() {
         assert_eq!(timer_arm_clock(0xFFFF_FF00, 0x0000_0010, 128), 0x0000_0010);
         assert_eq!(timer_arm_clock(0xFFFF_FF00, 0xFFFF_FF10, 128), 0xFFFF_FF80);
+    }
+
+    #[test]
+    fn clock_ordering_flips_at_half_the_clock_range() {
+        assert!(is_before(0xFFFF_FFFF, 1));
+        assert!(!is_before(1, 0xFFFF_FFFF));
+        assert!(is_before(0x8000_0000, 0));
+        assert!(!is_before(0x7FFF_FFFF, 0));
+        assert!(is_before_or_equal(5, 5));
+        assert!(is_due(0, 0xFFFF_FFFF));
+        assert!(!is_due(0xFFFF_FFFF, 0));
+    }
+
+    #[test]
+    fn timer_arm_clock_clamps_to_min_lead_at_the_boundary() {
+        assert_eq!(timer_arm_clock(0, 100, 128), 128);
+        assert_eq!(timer_arm_clock(0, 129, 128), 129);
+        assert_eq!(timer_arm_clock(0xFFFF_FFFF, 0x7FFF_FFFE, 128), 0x7FFF_FFFE);
     }
 }
