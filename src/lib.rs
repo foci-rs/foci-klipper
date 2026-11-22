@@ -3,6 +3,7 @@
 #![cfg_attr(test, allow(clippy::items_after_statements))]
 
 pub mod commands;
+pub mod compare_arm;
 pub mod endstop;
 /// Reversible mapping from logical planner steps to exact TMC4671 pulse grids.
 pub mod pulse_mapper;
